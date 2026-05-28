@@ -1,0 +1,40 @@
+{
+  "name": "考研错题回顾",
+  "short_name": "错题回顾",
+  "description": "本地错题归档、抽题复习、进度记录",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#f5f7fb",
+  "theme_color": "#172033",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "录入错题",
+      "short_name": "录入",
+      "description": "快速打开错题录入",
+      "url": "./?view=form",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "今日回顾",
+      "short_name": "回顾",
+      "description": "快速开始今日错题回顾",
+      "url": "./?view=review",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>考研错题回顾</title>
+    <meta name="theme-color" content="#172033" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="错题回顾" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">错</div>
+          <div>
+            <h1>考研错题回顾</h1>
+            <p>本地错题归档、抽题复习、进度记录</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="button install" type="button" id="installBtn">
+            <span class="icon" data-icon="install" aria-hidden="true"></span>
+            安装到设备
+          </button>
+          <button class="button ghost" type="button" id="exportBtn">
+            <span class="icon" data-icon="download" aria-hidden="true"></span>
+            导出备份
+          </button>
+          <label class="button ghost file-action" for="importInput">
+            <span class="icon" data-icon="upload" aria-hidden="true"></span>
+            导入备份
+            <input id="importInput" type="file" accept="application/json" />
+          </label>
+        </div>
+      </header>
+
+      <main class="main-layout">
+        <aside class="side-panel" aria-label="复习概览">
+          <section class="summary-block">
+            <div class="summary-title">今日概览</div>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <span class="stat-value" id="totalCount">0</span>
+                <span class="stat-label">总错题</span>
+              </div>
+              <div class="stat-card urgent">
+                <span class="stat-value" id="dueCount">0</span>
+                <span class="stat-label">今日应复习</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value" id="weakCount">0</span>
+                <span class="stat-label">薄弱题</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value" id="reviewedCount">0</span>
+                <span class="stat-label">累计回顾</span>
+              </div>
+            </div>
+            <div class="side-actions">
+              <button class="button primary full" type="button" id="startDueBtn">
+                <span class="icon" data-icon="play" aria-hidden="true"></span>
+                开始今日回顾
+              </button>
+              <button class="button secondary full" type="button" id="quickAddBtn">
+                <span class="icon" data-icon="plus" aria-hidden="true"></span>
+                新增错题
+              </button>
+            </div>
+          </section>
+
+          <section class="summary-block">
+            <div class="summary-title">复习建议</div>
+            <div class="advice-list" id="adviceList"></div>
+          </section>
+
+          <section class="summary-block">
+            <div class="summary-title">科目分布</div>
+            <div class="subject-bars" id="subjectBars"></div>
+          </section>
+        </aside>
+
+        <section class="workspace">
+          <nav class="tabs" aria-label="功能切换">
+            <button class="tab active" type="button" data-view="archiveView">归档</button>
+            <button class="tab" type="button" data-view="formView">录入</button>
+            <button class="tab" type="button" data-view="reviewView">回顾</button>
+          </nav>
+
+          <section class="view active" id="archiveView" aria-labelledby="archiveTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="archiveTitle">错题归档</h2>
+                <p>按科目、错因、掌握度筛选，复习日期靠前的会优先显示。</p>
+              </div>
+              <button class="button secondary" type="button" id="newFromArchiveBtn">
+                <span class="icon" data-icon="plus" aria-hidden="true"></span>
+                录入错题
+              </button>
+            </div>
+
+            <div class="filter-grid" role="search">
+              <label>
+                搜索
+                <input id="searchInput" type="search" placeholder="题目、章节、笔记、标签" />
+              </label>
+              <label>
+                科目
+                <select id="subjectFilter">
+                  <option value="">全部科目</option>
+                </select>
+              </label>
+              <label>
+                错因
+                <select id="reasonFilter">
+                  <option value="">全部错因</option>
+                  <option value="概念不清">概念不清</option>
+                  <option value="审题失误">审题失误</option>
+                  <option value="计算失误">计算失误</option>
+                  <option value="方法不会">方法不会</option>
+                  <option value="记忆遗漏">记忆遗漏</option>
+                  <option value="时间不足">时间不足</option>
+                  <option value="其他">其他</option>
+                </select>
+              </label>
+              <label>
+                状态
+                <select id="statusFilter">
+                  <option value="">全部状态</option>
+                  <option value="due">今日应复习</option>
+                  <option value="weak">薄弱题</option>
+                  <option value="mastered">已掌握</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="archive-meta" id="archiveMeta">暂无错题</div>
+            <div class="mistake-list" id="mistakeList"></div>
+          </section>
+
+          <section class="view" id="formView" aria-labelledby="formTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="formTitle">录入错题</h2>
+                <p>建议把“错因”和“一句话提醒”写清楚，后面抽题会更有用。</p>
+              </div>
+              <button class="button ghost" type="button" id="resetFormBtn">
+                <span class="icon" data-icon="reset" aria-hidden="true"></span>
+                清空表单
+              </button>
+            </div>
+
+            <form class="mistake-form" id="mistakeForm">
+              <input type="hidden" id="editId" />
+              <div class="form-grid">
+                <label>
+                  科目
+                  <input id="subjectInput" name="subject" list="subjectOptions" required placeholder="数学" />
+                </label>
+                <datalist id="subjectOptions">
+                  <option value="数学"></option>
+                  <option value="英语"></option>
+                  <option value="政治"></option>
+                  <option value="专业课"></option>
+                </datalist>
+
+                <label>
+                  章节
+                  <input id="chapterInput" name="chapter" placeholder="高数 - 极限" />
+                </label>
+                <label>
+                  题型
+                  <select id="typeInput" name="type">
+                    <option value="选择题">选择题</option>
+                    <option value="填空题">填空题</option>
+                    <option value="解答题">解答题</option>
+                    <option value="阅读题">阅读题</option>
+                    <option value="翻译/写作">翻译/写作</option>
+                    <option value="论述题">论述题</option>
+                    <option value="其他">其他</option>
+                  </select>
+                </label>
+                <label>
+                  错因
+                  <select id="reasonInput" name="reason">
+                    <option value="概念不清">概念不清</option>
+                    <option value="审题失误">审题失误</option>
+                    <option value="计算失误">计算失误</option>
+                    <option value="方法不会">方法不会</option>
+                    <option value="记忆遗漏">记忆遗漏</option>
+                    <option value="时间不足">时间不足</option>
+                    <option value="其他">其他</option>
+                  </select>
+                </label>
+                <label>
+                  难度
+                  <select id="difficultyInput" name="difficulty">
+                    <option value="普通">普通</option>
+                    <option value="易错">易错</option>
+                    <option value="重点">重点</option>
+                    <option value="冲刺必看">冲刺必看</option>
+                  </select>
+                </label>
+                <label>
+                  下次复习
+                  <input id="nextReviewInput" name="nextReview" type="date" />
+                </label>
+                <label class="span-2">
+                  标签
+                  <input id="tagsInput" name="tags" placeholder="如：极限, 洛必达, 选择题陷阱" />
+                </label>
+              </div>
+
+              <label class="wide-label">
+                题目
+                <textarea id="questionInput" name="question" required rows="6" placeholder="粘贴题干，或上传题目图片后写一句题目特征"></textarea>
+              </label>
+              <label class="wide-label">
+                正确解法 / 答案
+                <textarea id="answerInput" name="answer" rows="6" placeholder="写关键步骤、公式、正确答案"></textarea>
+              </label>
+              <label class="wide-label">
+                一句话提醒
+                <textarea id="noteInput" name="note" rows="3" placeholder="下次看到这类题，第一步应该想到什么？"></textarea>
+              </label>
+
+              <div class="attachment-panel">
+                <div>
+                  <div class="field-title">题目图片</div>
+                  <p>支持多张图片。图片会压缩后保存在本机浏览器数据库里。</p>
+                </div>
+                <label class="button secondary file-action" for="imageInput">
+                  <span class="icon" data-icon="image" aria-hidden="true"></span>
+                  添加图片
+                  <input id="imageInput" type="file" accept="image/*" multiple />
+                </label>
+              </div>
+              <div class="attachment-grid" id="attachmentPreview"></div>
+
+              <div class="form-actions">
+                <button class="button primary" type="submit" id="saveBtn">
+                  <span class="icon" data-icon="save" aria-hidden="true"></span>
+                  保存错题
+                </button>
+                <button class="button ghost" type="button" id="cancelEditBtn" hidden>取消编辑</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="view" id="reviewView" aria-labelledby="reviewTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="reviewTitle">抽题回顾</h2>
+                <p>先看题目，想出解法后再显示解析，并给自己打一个掌握度。</p>
+              </div>
+            </div>
+
+            <div class="review-setup">
+              <label>
+                抽题范围
+                <select id="reviewMode">
+                  <option value="due">今日应复习</option>
+                  <option value="weak">薄弱题</option>
+                  <option value="random">随机抽题</option>
+                  <option value="subject">指定科目</option>
+                </select>
+              </label>
+              <label>
+                科目
+                <select id="reviewSubject">
+                  <option value="">全部科目</option>
+                </select>
+              </label>
+              <label>
+                数量
+                <input id="reviewCountInput" type="number" min="1" max="50" value="10" />
+              </label>
+              <button class="button primary" type="button" id="drawReviewBtn">
+                <span class="icon" data-icon="shuffle" aria-hidden="true"></span>
+                开始抽题
+              </button>
+            </div>
+
+            <div class="review-meta" id="reviewMeta">还没有开始抽题</div>
+            <article class="review-card" id="reviewCard"></article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="installDialog" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <div class="modal-head">
+          <div>
+            <h2 id="installTitle">安装到手机</h2>
+            <p id="installSubtitle">手机浏览器没有弹窗时，可以按下面步骤手动添加。</p>
+          </div>
+          <button class="icon-button" type="button" id="closeInstallDialog" aria-label="关闭安装说明">×</button>
+        </div>
+        <div class="install-help" id="installHelp"></div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
